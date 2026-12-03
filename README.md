@@ -29,23 +29,13 @@ Browser ──(Sitzungscookie)──▶ BSC-App-Server ──(X-Firebase-Auth)�
 - Schreibende Aufrufe prüfen Herkunft und einen eigenen Header (Schutz vor CSRF).
 - Keine Abhängigkeiten außer Node.js, keine Datenbank, kein Tracking.
 
-## Einrichtung über Portainer
+## Betrieb auf dem AWS-Host (CloudBridge)
 
-1. **Vereins-ID holen:** In Tuurio im Browser anmelden. Die Adresse lautet `https://tuurio.com/dashboard/#/dashboard/<ID>/feed`. Die 24-stellige `<ID>` ist `TUURIO_SCHOOL_ID`.
-2. **Dateien auf den Host:** Den Ordner nach `/opt/bsc-app` kopieren (zum Beispiel per `scp -r bsc-app user@host:/opt/`).
-3. **DNS:** Subdomain, zum Beispiel `tuurio.martinbuescher.de`, als A-Record auf den Docker-Host.
-4. **Stack anlegen:** Portainer → Stacks → Add stack → Web editor, Inhalt von `portainer-stack.yml` einfügen.
-5. **Variablen setzen** (Environment variables, siehe `.env.example`):
-   - `TUURIO_SCHOOL_ID`
-   - `ALLOWED_EMAILS`, deine Tuurio-Mail
-   - `PUBLIC_ORIGIN`, zum Beispiel `https://tuurio.martinbuescher.de`
-   - `SESSION_SECRET`, erzeugt mit `openssl rand -base64 48`
-   - `PROXY_NETWORK`, das Docker-Netz deines Reverse Proxys
-6. **Deploy.** Portainer baut das Image aus `/opt/bsc-app`. Wird der Build aus dem Web-Editor nicht ausgeführt, auf dem Host einmal `cd /opt/bsc-app && docker build -t bsc-hockey-app:latest .` ausführen und den Stack neu deployen.
-7. **Reverse Proxy:** die Subdomain auf `bsc-hockey-app:8080` leiten. HTTPS und HSTS macht der Proxy.
-8. Die Adresse öffnen und anmelden.
-
-Ein Update geht so: Dateien in `/opt/bsc-app` ersetzen, Image neu bauen, Stack neu deployen. Die Sitzungen bleiben erhalten.
+- **Build:** Jeder Push auf `main` baut per GitHub Actions das Image `ghcr.io/der-martin/bsc-hockey-app:latest` (wie bei Brainjump). Das Paket muss einmalig auf „Public“ gestellt werden (GitHub → Packages → bsc-hockey-app → Package settings → Change visibility), weil der Host ohne Registry-Login zieht.
+- **Stack:** `/opt/stacks/bsc-app/docker-compose.yml` plus `.env` (Rechte 600). Container `bsc-hockey-app` im Docker-Netz `proxy`, Port 8080 nur intern.
+- **Proxy:** Nginx Proxy Manager, Proxy-Host `bsc-app.martinbuescher.de` → `bsc-hockey-app:8080`, Let's-Encrypt-Zertifikat, „Force SSL“, „HTTP/2“, „HSTS“.
+- **DNS:** A-Record `bsc-app` bei GoDaddy auf `44.247.184.60`.
+- **Update:** Push auf `main`, Action abwarten, dann auf dem Host `cd /opt/stacks/bsc-app && docker compose pull && docker compose up -d`. Sitzungen bleiben im Volume erhalten.
 
 ## Lokal ausprobieren
 
@@ -64,7 +54,7 @@ Danach `http://localhost:8080` öffnen.
 | „Firebase-Key nicht gefunden“ | Tuurio hat den Webclient geändert. | `TUURIO_FIREBASE_KEY` manuell setzen. Er steht im Tuurio-Quelltext und beginnt mit `AIza`. |
 | „Dieses Konto ist für die App nicht freigeschaltet“ | Mail nicht in `ALLOWED_EMAILS`. | Variable ergänzen, Stack neu deployen. |
 | „Tuurio antwortet mit 4xx/5xx“ | Tuurio hat die API geändert oder ist gestört. | Container-Log prüfen (`docker logs bsc-hockey-app`). |
-| Seite leer, 404 | Bauordner falsch. | `build.context` in `portainer-stack.yml` prüfen. |
+| 502 im Proxy | Container läuft nicht oder falscher Hostname. | `docker logs bsc-hockey-app`, Proxy-Ziel `bsc-hockey-app:8080` prüfen. |
 
 ## Wichtig
 
