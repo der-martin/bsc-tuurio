@@ -25,7 +25,7 @@ Browser ──(Sitzungscookie)──▶ BSC-App-Server ──(X-Firebase-Auth)�
 - Du meldest dich mit deinen Tuurio-Zugangsdaten an. Das Passwort geht einmal an Firebase und wird nicht gespeichert.
 - Der Server hält das Tuurio-Token. Der Browser bekommt nur ein httpOnly-Cookie und sieht das Token nie.
 - Sitzungen liegen AES-verschlüsselt im Volume `/data` und überstehen einen Neustart. Standardlaufzeit 30 Tage.
-- Nur Adressen aus `ALLOWED_EMAILS` dürfen sich anmelden. Nach 8 Fehlversuchen in 15 Minuten wird eine IP gesperrt.
+- Nur Adressen aus `ALLOWED_EMAILS` dürfen sich anmelden. Mit `ALLOWED_EMAILS=*` darf sich jedes Tuurio-Konto anmelden, das Mitglied im Verein ist. Nach 8 Fehlversuchen in 15 Minuten wird eine IP gesperrt.
 - Schreibende Aufrufe prüfen Herkunft und einen eigenen Header (Schutz vor CSRF).
 - Keine Abhängigkeiten außer Node.js, keine Datenbank, kein Tracking.
 

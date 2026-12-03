@@ -22,8 +22,9 @@ const STS = env('FIREBASE_STS', 'https://securetoken.googleapis.com');     // nu
 const SESSION_DAYS = +env('SESSION_DAYS', 30);
 let FIREBASE_KEY = env('TUURIO_FIREBASE_KEY', '');
 
+const OPEN = ALLOWED.includes('*');                         // ALLOWED_EMAILS=* erlaubt jedes Tuurio-Konto des Vereins
 if (!SCHOOL || !SECRET || SECRET.length < 32 || !ALLOWED.length) {
-  console.error('Fehlende Konfiguration: TUURIO_SCHOOL_ID, SESSION_SECRET (>= 32 Zeichen) und ALLOWED_EMAILS sind Pflicht.');
+  console.error('Fehlende Konfiguration: TUURIO_SCHOOL_ID, SESSION_SECRET (>= 32 Zeichen) und ALLOWED_EMAILS (Adressen oder *) sind Pflicht.');
   process.exit(1);
 }
 
@@ -147,12 +148,13 @@ async function handle(req, res) {
     attempts.get(ip).push(Date.now());
     const { email = '', password = '' } = await readBody(req);
     const mail = String(email).trim().toLowerCase();
-    if (!ALLOWED.includes(mail)) return send(res, 403, { error: 'Dieses Konto ist für die App nicht freigeschaltet.' });
+    if (!OPEN && !ALLOWED.includes(mail)) return send(res, 403, { error: 'Dieses Konto ist für die App nicht freigeschaltet.' });
     const tok = await signIn(mail, String(password));
     const sid = crypto.randomBytes(32).toString('base64url');
     const s = { email: mail, ...tok, created: Date.now() };
+    try { await loadMe(s); }
+    catch { return send(res, 403, { error: 'Dieses Tuurio-Konto ist kein Mitglied im Verein.' }); }
     sessions.set(hashSid(sid), s);
-    await loadMe(s);
     setSid(res, sid, SESSION_DAYS * 86400);
     return send(res, 200, { me: s.me });
   }
