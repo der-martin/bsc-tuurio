@@ -31,7 +31,7 @@ Browser ──(Sitzungscookie)──▶ BSC-App-Server ──(X-Firebase-Auth)�
 
 ## Betrieb auf dem AWS-Host (CloudBridge)
 
-- **Build:** Jeder Push auf `main` baut per GitHub Actions das Image `ghcr.io/der-martin/bsc-hockey-app:latest` (wie bei Brainjump). Das Paket muss einmalig auf „Public“ gestellt werden (GitHub → Packages → bsc-hockey-app → Package settings → Change visibility), weil der Host ohne Registry-Login zieht.
+- **Build:** Jeder Push auf `main` baut per GitHub Actions das Image `ghcr.io/der-martin/bsc-tuurio:latest` (wie bei Brainjump). Das Paket muss einmalig auf „Public“ gestellt werden (GitHub → Packages → bsc-tuurio → Package settings → Change visibility), weil der Host ohne Registry-Login zieht.
 - **Stack:** `/opt/stacks/bsc-app/docker-compose.yml` plus `.env` (Rechte 600). Container `bsc-hockey-app` im Docker-Netz `proxy`, Port 8080 nur intern.
 - **Proxy:** Nginx Proxy Manager, Proxy-Host `bsc-app.martinbuescher.de` → `bsc-hockey-app:8080`, Let's-Encrypt-Zertifikat, „Force SSL“, „HTTP/2“, „HSTS“.
 - **DNS:** A-Record `bsc-app` bei GoDaddy auf `44.247.184.60`.

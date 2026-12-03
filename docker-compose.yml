@@ -2,7 +2,7 @@
 # Liegt auf dem Host unter /opt/stacks/bsc-app/ zusammen mit einer .env (siehe .env.example).
 services:
   bsc-app:
-    image: ghcr.io/der-martin/bsc-hockey-app:latest
+    image: ghcr.io/der-martin/bsc-tuurio:latest
     container_name: bsc-hockey-app
     restart: unless-stopped
     env_file: .env

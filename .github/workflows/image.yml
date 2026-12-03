@@ -23,6 +23,6 @@ jobs:
           push: true
           platforms: linux/amd64
           tags: |
-            ghcr.io/der-martin/bsc-hockey-app:latest
-            ghcr.io/der-martin/bsc-hockey-app:${{ github.sha }}
+            ghcr.io/der-martin/bsc-tuurio:latest
+            ghcr.io/der-martin/bsc-tuurio:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
